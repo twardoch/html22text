@@ -72,7 +72,6 @@ def test_kill_tags() -> None:
     assert html22text(html_input, markdown=False, kill_tags="script") == expected_text
 
 
-
 def test_kill_tags_multiple() -> None:
     html_input = (
         "<p>Visible</p><script>alert('invisible')</script>"
@@ -84,7 +83,6 @@ def test_kill_tags_multiple() -> None:
         html22text(html_input, markdown=False, kill_tags="script,style")
         == expected_text
     )
-
 
 
 def test_kill_tags_nested() -> None:

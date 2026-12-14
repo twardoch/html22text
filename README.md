@@ -73,21 +73,21 @@ txt = html22text(
 
 ### Parameters
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `html_content` | `str` | — | HTML string or file path |
-| `is_input_path` | `bool` | `False` | Treat `html_content` as a file path |
-| `markdown` | `bool` | `False` | `True` → Markdown; `False` → plain text |
-| `selector` | `str` | `"html"` | CSS selector to extract document portion |
-| `base_url` | `str` | `""` | Base URL for resolving relative links |
-| `open_quote` | `str` | `"“"` | Opening quote for `<q>` |
-| `close_quote` | `str` | `"”"` | Closing quote for `</q>` |
-| `block_quote` | `bool` | `False` | Treat `<blockquote>` like `<q>` in plain-text |
-| `default_image_alt` | `str` | `""` | Alt-text placeholder for images (plain-text) |
-| `kill_strikethrough` | `bool` | `False` | Remove `<s>…</s>` content |
-| `kill_tags` | `str \| list[str] \| None` | `None` | CSS selectors to remove |
-| `kill_images` | `bool` | `False` | Remove images entirely |
-| `file_ext_override` | `str` | `""` | Replace `.html` extension in relative links |
+| Parameter            | Type                       | Default  | Description                                   |
+| -------------------- | -------------------------- | -------- | --------------------------------------------- |
+| `html_content`       | `str`                      | —        | HTML string or file path                      |
+| `is_input_path`      | `bool`                     | `False`  | Treat `html_content` as a file path           |
+| `markdown`           | `bool`                     | `False`  | `True` → Markdown; `False` → plain text       |
+| `selector`           | `str`                      | `"html"` | CSS selector to extract document portion      |
+| `base_url`           | `str`                      | `""`     | Base URL for resolving relative links         |
+| `open_quote`         | `str`                      | `"“"`    | Opening quote for `<q>`                       |
+| `close_quote`        | `str`                      | `"”"`    | Closing quote for `</q>`                      |
+| `block_quote`        | `bool`                     | `False`  | Treat `<blockquote>` like `<q>` in plain-text |
+| `default_image_alt`  | `str`                      | `""`     | Alt-text placeholder for images (plain-text)  |
+| `kill_strikethrough` | `bool`                     | `False`  | Remove `<s>…</s>` content                     |
+| `kill_tags`          | `str \| list[str] \| None` | `None`   | CSS selectors to remove                       |
+| `kill_images`        | `bool`                     | `False`  | Remove images entirely                        |
+| `file_ext_override`  | `str`                      | `""`     | Replace `.html` extension in relative links   |
 
 ## Development
 

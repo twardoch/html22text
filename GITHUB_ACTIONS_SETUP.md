@@ -24,7 +24,7 @@ cp workflows-release.yml .github/workflows/release.yml
 To enable automated PyPI publishing:
 
 1. Go to [PyPI's trusted publishers page](https://pypi.org/manage/account/publishing/)
-2. Add a new trusted publisher with:
+1. Add a new trusted publisher with:
    - **PyPI Project Name**: `html22text`
    - **Owner**: `twardoch`
    - **Repository name**: `html22text`
@@ -36,27 +36,30 @@ To enable automated PyPI publishing:
 To protect releases:
 
 1. In your GitHub repository, go to Settings → Environments
-2. Create an environment named `release`
-3. Add protection rules if needed
+1. Create an environment named `release`
+1. Add protection rules if needed
 
 ## 4. Test the Setup
 
 ### Test CI
+
 1. Push changes to a feature branch
-2. Create a pull request
-3. CI runs automatically on push and PR events
+1. Create a pull request
+1. CI runs automatically on push and PR events
 
 ### Test Release
+
 1. Ensure you're on the main branch
-2. Run the release script:
+1. Run the release script:
    ```bash
    ./scripts/release.sh v1.0.0
    ```
-3. This creates a git tag and triggers the release workflow
+1. This creates a git tag and triggers the release workflow
 
 ## 5. Workflow Features
 
 ### CI Workflow (`ci.yml`)
+
 - Runs on every push and pull request
 - Tests on Ubuntu, Windows, macOS
 - Tests Python versions 3.10, 3.11, 3.12
@@ -65,6 +68,7 @@ To protect releases:
 - Builds and validates packages
 
 ### Release Workflow (`release.yml`)
+
 - Triggered by version tags (e.g., `v1.0.0`)
 - Runs full test suite
 - Builds packages
@@ -78,8 +82,8 @@ To protect releases:
 To publish manually:
 
 1. Run the release workflow without the publish step
-2. Download artifacts from GitHub releases
-3. Upload to PyPI:
+1. Download artifacts from GitHub releases
+1. Upload to PyPI:
    ```bash
    ./scripts/build.sh
    twine upload dist/*
@@ -88,6 +92,7 @@ To publish manually:
 ## 7. Repository Settings
 
 Enable in your repository settings:
+
 - **Actions**
 - **Secrets and variables** (if using PyPI)
 - **Environments** (if using release protection)
@@ -95,27 +100,30 @@ Enable in your repository settings:
 ## 8. Troubleshooting
 
 ### Common Issues:
+
 1. **Permission errors**: Verify GitHub App permissions
-2. **PyPI errors**: Check trusted publisher settings
-3. **Build failures**: Confirm dependencies in `pyproject.toml`
-4. **Test failures**: Run `./scripts/test.sh` locally first
+1. **PyPI errors**: Check trusted publisher settings
+1. **Build failures**: Confirm dependencies in `pyproject.toml`
+1. **Test failures**: Run `./scripts/test.sh` locally first
 
 ### Debug Steps:
+
 1. Check the Actions tab for workflow status
-2. Review logs for error messages
-3. Test scripts locally before pushing
-4. Verify git tags follow semantic versioning (`v1.2.3`)
+1. Review logs for error messages
+1. Test scripts locally before pushing
+1. Verify git tags follow semantic versioning (`v1.2.3`)
 
 ## Next Steps
 
 After setup:
 
 1. Test with a small version bump
-2. Monitor initial releases
-3. Adjust configurations as needed
-4. Add more platforms or Python versions if required
+1. Monitor initial releases
+1. Adjust configurations as needed
+1. Add more platforms or Python versions if required
 
 The CI/CD system will then handle:
+
 - Automated testing and quality checks
 - Multiplatform package builds
 - PyPI publishing (if configured)

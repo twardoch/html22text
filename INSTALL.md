@@ -71,15 +71,15 @@ Pre-built executables are available from the [GitHub Releases](https://github.co
 ### Download and Install
 
 1. Go to the [Releases](https://github.com/twardoch/html22text/releases) page
-2. Download the appropriate executable:
+1. Download the appropriate executable:
    - `html22text-linux-latest` for Linux
    - `html22text-windows-latest.exe` for Windows
    - `html22text-macos-latest` for macOS
-3. Make it executable (Linux/macOS):
+1. Make it executable (Linux/macOS):
    ```bash
    chmod +x html22text-linux-latest
    ```
-4. Move to a directory in your PATH (optional):
+1. Move to a directory in your PATH (optional):
    ```bash
    sudo mv html22text-linux-latest /usr/local/bin/html22text
    ```
@@ -97,6 +97,7 @@ html22text "<p>Hello <b>World</b></p>" --markdown
 ```
 
 Expected output:
+
 ```
 Hello **World**
 ```
@@ -107,14 +108,14 @@ Hello **World**
 
 1. **Command not found**: If `html22text` isn't found, either add your Python scripts directory to PATH or use `python -m html22text`.
 
-2. **Permission denied**: On Linux/macOS, use `sudo` for system-wide installation or `--user` for user installation.
+1. **Permission denied**: On Linux/macOS, use `sudo` for system-wide installation or `--user` for user installation.
 
-3. **Python version compatibility**: html22text requires Python 3.10+. Check your version with `python --version`.
+1. **Python version compatibility**: html22text requires Python 3.10+. Check your version with `python --version`.
 
 ### Getting Help
 
 If you run into problems:
 
 1. Check the [GitHub Issues](https://github.com/twardoch/html22text/issues) page
-2. Create a new issue with details about your environment and the problem
-3. Include output from `python --version` and `pip show html22text`
+1. Create a new issue with details about your environment and the problem
+1. Include output from `python --version` and `pip show html22text`

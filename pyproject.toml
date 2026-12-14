@@ -10,34 +10,28 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 keywords = ["txt", "plaintext", "markdown", "export", "html"]
-authors = [
-    { name = "Adam Twardoch", email = "adam+github@twardoch.com" }
-]
+authors = [{ name = "Adam Twardoch", email = "adam+github@twardoch.com" }]
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Developers",
-    "Intended Audience :: Information Technology",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
 ]
-dependencies = [
-    "beautifulsoup4>=4.11.1",
-    "html2text>=2020.1.16",
-    "fire>=0.4.0",
-]
+dependencies = ["beautifulsoup4>=4.11.1", "html2text>=2020.1.16", "fire>=0.4.0"]
 
 [project.optional-dependencies]
 dev = [
-    "ruff>=0.1.0",
-    "mypy>=1.0.0",
-    "pytest>=7.0.0",
-    "pytest-cov>=4.0.0",
-    "build>=0.10.0",
-    "twine>=4.0.0",
-    "pre-commit>=3.0.0",
+  "ruff>=0.1.0",
+  "mypy>=1.0.0",
+  "pytest>=7.0.0",
+  "pytest-cov>=4.0.0",
+  "build>=0.10.0",
+  "twine>=4.0.0",
+  "pre-commit>=3.0.0",
 ]
 
 [project.urls]
@@ -63,8 +57,56 @@ packages = ["src/html22text"] # Adjusted for new structure
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "ANN", "ASYNC", "ASYNC1", "BLE", "B", "A", "C4", "DTZ", "T10", "EM", "EXE", "ISC", "ICN", "G", "INP", "PIE", "PYI", "PT", "Q", "RSE", "RET", "SLF", "SLOT", "SIM", "TID", "TCH", "INT", "ARG", "PTH", "ERA", "PD", "PGH", "PL", "TRY", "FLY", "NPY", "PERF", "FURB", "LOG", "RUF"]
-ignore = ["ANN401"] # Ignoring some common ANN errors for now, removed ANN101, ANN102
+select = [
+  "E",
+  "F",
+  "W",
+  "I",
+  "UP",
+  "ANN",
+  "ASYNC",
+  "ASYNC1",
+  "BLE",
+  "B",
+  "A",
+  "C4",
+  "DTZ",
+  "T10",
+  "EM",
+  "EXE",
+  "ISC",
+  "ICN",
+  "G",
+  "INP",
+  "PIE",
+  "PYI",
+  "PT",
+  "Q",
+  "RSE",
+  "RET",
+  "SLF",
+  "SLOT",
+  "SIM",
+  "TID",
+  "TCH",
+  "INT",
+  "ARG",
+  "PTH",
+  "ERA",
+  "PD",
+  "PGH",
+  "PL",
+  "TRY",
+  "FLY",
+  "NPY",
+  "PERF",
+  "FURB",
+  "LOG",
+  "RUF",
+]
+ignore = [
+  "ANN401",
+] # Ignoring some common ANN errors for now, removed ANN101, ANN102
 
 [tool.ruff.format]
 quote-style = "double"
@@ -91,10 +133,7 @@ ignore_missing_imports = true
 # ignore_missing_imports = true
 
 [tool.hatch.envs.default]
-dependencies = [
-  "pytest",
-  "pytest-cov",
-]
+dependencies = ["pytest", "pytest-cov"]
 [tool.hatch.envs.default.scripts]
 test = "pytest {args:tests}"
 # The cov script will be moved to the lint env or a dedicated test env if we want matrix testing for cov
@@ -103,8 +142,8 @@ test = "pytest {args:tests}"
 dependencies = [
   "ruff",
   "mypy",
-  "pytest", # mypy might need to import the package to check it
-  "pytest-cov" # if cov script is moved here
+  "pytest",     # mypy might need to import the package to check it
+  "pytest-cov", # if cov script is moved here
 ]
 [tool.hatch.envs.lint.scripts]
 fmt = "ruff format src/ tests/ {args}"
@@ -125,5 +164,5 @@ source = ["src/html22text"] # More explicit path for coverage source
 branch = true
 
 [tool.coverage.report]
-fail_under = 0 # Start with 0, increase later
+fail_under = 0      # Start with 0, increase later
 show_missing = true

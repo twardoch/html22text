@@ -29,7 +29,9 @@ def html22text(  # noqa: PLR0913, PLR0915
     block_quote: bool = False,
     default_image_alt: str = "",
     kill_strikethrough: bool = False,
-    kill_tags: str | list[str] | None = None,  # Comma-separated string or list of CSS selectors
+    kill_tags: str
+    | list[str]
+    | None = None,  # Comma-separated string or list of CSS selectors
     kill_images: bool = False,
     file_ext_override: str = "",  # Renamed file_ext to avoid confusion
 ) -> str:

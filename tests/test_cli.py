@@ -79,7 +79,9 @@ def test_cli_file_input():
 
 def test_cli_kill_tags():
     """Test CLI with kill_tags option."""
-    html_input = "<p>Keep this</p><script>Remove this</script><span>Keep this too</span>"
+    html_input = (
+        "<p>Keep this</p><script>Remove this</script><span>Keep this too</span>"
+    )
     result = _run(html_input, "--kill_tags", "script")
     assert result.returncode == 0
     assert "Keep this" in result.stdout

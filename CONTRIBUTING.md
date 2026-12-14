@@ -4,18 +4,18 @@ Thanks for considering a contribution to html22text. Here's how to get started.
 
 ## Quick Start
 
-1. Fork the repository on GitHub  
-2. Clone your fork locally  
-3. Set up the development environment:
+1. Fork the repository on GitHub
+1. Clone your fork locally
+1. Set up the development environment:
    ```bash
    ./scripts/dev-setup.sh
    ```
-4. Make your changes  
-5. Run tests and checks:
+1. Make your changes
+1. Run tests and checks:
    ```bash
    ./scripts/test.sh
    ```
-6. Submit a pull request  
+1. Submit a pull request
 
 ## Development Setup
 
@@ -33,6 +33,7 @@ cd html22text
 ```
 
 This script will:
+
 - Install dependencies
 - Set up pre-commit hooks
 - Make scripts executable
@@ -57,11 +58,13 @@ We use these tools to keep things clean:
 - **Pytest**: Testing
 
 Run everything at once:
+
 ```bash
 ./scripts/test.sh
 ```
 
 Or individually:
+
 ```bash
 # Linting
 python -m ruff check src/ tests/
@@ -84,6 +87,7 @@ python -m pytest --cov=src/html22text --cov-report=term-missing tests/
 ### 3. Building
 
 Build the package locally:
+
 ```bash
 ./scripts/build.sh
 ```
@@ -94,14 +98,15 @@ Distribution files appear in `dist/`.
 
 ### For Maintainers
 
-1. Make sure all tests pass  
-2. Update `CHANGELOG.md`  
-3. Create a version tag:
+1. Make sure all tests pass
+1. Update `CHANGELOG.md`
+1. Create a version tag:
    ```bash
    ./scripts/release.sh v1.2.3
    ```
 
 This does:
+
 - Run tests
 - Build the package
 - Tag and push to GitHub
@@ -110,11 +115,12 @@ This does:
 ### Automated Release
 
 Pushing a version tag triggers:
+
 1. Cross-platform tests via CI
-2. Package build
-3. PyPI release
-4. GitHub release creation
-5. Executable builds attached to release
+1. Package build
+1. PyPI release
+1. GitHub release creation
+1. Executable builds attached to release
 
 ## Code Style Guidelines
 
@@ -141,13 +147,15 @@ Pushing a version tag triggers:
 
 1. **Branch names** should describe the work: `feature/add-new-parser`, `fix/handle-empty-input`, etc.
 
-2. **PR description** must include:
+1. **PR description** must include:
+
    - What changed
    - Why it changed
    - Breaking changes (if any)
    - New tests (if applicable)
 
-3. **Before submitting**, confirm:
+1. **Before submitting**, confirm:
+
    - [ ] Tests pass locally
    - [ ] Code is formatted with Ruff
    - [ ] MyPy passes
@@ -158,25 +166,25 @@ Pushing a version tag triggers:
 
 To report a bug effectively:
 
-1. Open a GitHub Issue  
-2. Mention your Python version and OS  
-3. Provide a minimal example that reproduces the issue  
-4. State expected vs actual behavior  
+1. Open a GitHub Issue
+1. Mention your Python version and OS
+1. Provide a minimal example that reproduces the issue
+1. State expected vs actual behavior
 
 ## Feature Requests
 
 Propose new features by:
 
-1. Checking existing issues first  
-2. Describing the use case clearly  
-3. Showing examples of desired behavior  
-4. Considering how complex it might be to implement  
+1. Checking existing issues first
+1. Describing the use case clearly
+1. Showing examples of desired behavior
+1. Considering how complex it might be to implement
 
 ## Getting Help
 
-- Use GitHub Issues for bugs and features  
-- Use GitHub Discussions for general questions  
-- Read the documentation and tests before asking  
+- Use GitHub Issues for bugs and features
+- Use GitHub Discussions for general questions
+- Read the documentation and tests before asking
 
 ## Code of Conduct
 

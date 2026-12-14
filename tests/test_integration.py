@@ -12,7 +12,7 @@ from html22text import html22text
 
 def test_full_workflow():
     """Test the complete workflow from HTML to text/markdown."""
-    
+
     # Complex HTML content
     complex_html = """
     <!DOCTYPE html>
@@ -68,16 +68,16 @@ def hello_world():
     </body>
     </html>
     """
-    
+
     # Test markdown conversion
     markdown_result = html22text(
         complex_html,
         markdown=True,
         kill_tags=["script", "style"],
         base_url="https://example.com/",
-        file_ext_override="md"
+        file_ext_override="md",
     )
-    
+
     # Verify markdown output
     assert "# Main Title" in markdown_result
     assert "## Article Title" in markdown_result
@@ -88,7 +88,7 @@ def hello_world():
     assert "link.md" in markdown_result
     assert "console.log" not in markdown_result
     assert "font-family" not in markdown_result
-    
+
     # Test plain text conversion
     text_result = html22text(
         complex_html,
@@ -96,9 +96,9 @@ def hello_world():
         kill_tags=["script", "style"],
         block_quote=True,
         open_quote='"',
-        close_quote='"'
+        close_quote='"',
     )
-    
+
     # Verify text output
     assert "Main Title" in text_result
     assert "Article Title" in text_result
@@ -112,7 +112,7 @@ def hello_world():
 
 def test_file_input_output():
     """Test file input and output operations."""
-    
+
     html_content = """
     <html>
     <body>
@@ -123,11 +123,11 @@ def test_file_input_output():
     </body>
     </html>
     """
-    
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.html', delete=False) as f:
+
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".html", delete=False) as f:
         f.write(html_content)
         temp_file = f.name
-    
+
     try:
         # Test file input
         result = html22text(
@@ -136,34 +136,34 @@ def test_file_input_output():
             markdown=True,
             kill_tags=["script"],
             base_url="https://example.com/",
-            file_ext_override="md"
+            file_ext_override="md",
         )
-        
+
         assert "# File Test" in result
         assert "This content is from a file." in result
         assert "relative.md" in result
         assert "Remove this" not in result
-        
+
     finally:
         os.unlink(temp_file)
 
 
 def test_edge_cases_integration():
     """Test edge cases in integration."""
-    
+
     # Empty HTML
     assert html22text("", markdown=True) == ""
     assert html22text("", markdown=False) == ""
-    
+
     # Only whitespace
     assert html22text("   \n\t  ", markdown=True) == ""
     assert html22text("   \n\t  ", markdown=False) == ""
-    
+
     # HTML with only script tags
     script_only = "<script>console.log('test');</script>"
     result = html22text(script_only, markdown=True, kill_tags=["script"])
     assert result.strip() == ""
-    
+
     # HTML with entities
     entity_html = "<p>&lt;script&gt;alert('xss')&lt;/script&gt;</p>"
     result = html22text(entity_html, markdown=False)
@@ -172,7 +172,7 @@ def test_edge_cases_integration():
 
 def test_real_world_html():
     """Test with real-world HTML patterns."""
-    
+
     # Simulate a blog post
     blog_html = """
     <article class="post">
@@ -212,31 +212,31 @@ def process_data(data):
         </aside>
     </article>
     """
-    
+
     # Test extracting main content
     main_content = html22text(
         blog_html,
         markdown=True,
         selector=".content",
         base_url="https://blog.example.com/",
-        file_ext_override="md"
+        file_ext_override="md",
     )
-    
+
     assert "Blog Post Title" not in main_content  # Title is outside .content
     assert "Section 1" in main_content
     assert "Section 2" in main_content
     assert "external link" in main_content
     assert "internal.md" in main_content
     assert "def process_data" in main_content
-    
+
     # Test full article
     full_article = html22text(
         blog_html,
         markdown=True,
         base_url="https://blog.example.com/",
-        file_ext_override="md"
+        file_ext_override="md",
     )
-    
+
     assert "# Blog Post Title" in full_article
     assert "tag1.md" in full_article
     assert "tag2.md" in full_article
@@ -246,7 +246,7 @@ def process_data(data):
 
 def test_performance_with_large_document():
     """Test performance with a large HTML document."""
-    
+
     # Create a large HTML document
     large_html = "<html><body>"
     for i in range(1000):
@@ -261,10 +261,10 @@ def test_performance_with_large_document():
         </div>
         """
     large_html += "</body></html>"
-    
+
     # Should handle large documents without issues
     result = html22text(large_html, markdown=True)
-    
+
     assert "# Item 0" in result
     assert "# Item 999" in result
     assert "**bold**" in result
@@ -274,7 +274,7 @@ def test_performance_with_large_document():
 
 def test_unicode_and_special_characters():
     """Test handling of Unicode and special characters."""
-    
+
     unicode_html = """
     <html>
     <body>
@@ -297,9 +297,9 @@ def test_unicode_and_special_characters():
     </body>
     </html>
     """
-    
+
     result = html22text(unicode_html, markdown=True)
-    
+
     # Check Unicode characters are preserved
     assert "🌍" in result
     assert "你好世界" in result
@@ -307,7 +307,7 @@ def test_unicode_and_special_characters():
     assert "Привет, мир" in result
     assert "🎉 🚀 ✨" in result
     assert "∑ ∆ ∞" in result
-    
+
     # Check HTML entities are properly decoded
     assert "& < > \" '" in result
     assert "© ® ™" in result
@@ -316,7 +316,7 @@ def test_unicode_and_special_characters():
 
 def test_malformed_html_handling():
     """Test handling of malformed HTML."""
-    
+
     malformed_html = """
     <html>
     <body>
@@ -331,10 +331,10 @@ def test_malformed_html_handling():
         </ul>
     </body>
     """
-    
+
     # Should handle malformed HTML gracefully
     result = html22text(malformed_html, markdown=True)
-    
+
     assert "Unclosed header" in result
     assert "Paragraph without closing tag" in result
     assert "Nested without proper closing" in result
