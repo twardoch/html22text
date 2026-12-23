@@ -1,5 +1,6 @@
+# this_file: pyproject.toml
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
+requires = ["hatchling>=1.27", "hatch-vcs>=0.4"]
 build-backend = "hatchling.build"
 
 [project]
@@ -9,6 +10,7 @@ description = "Convert HTML into Markdown or plain text in a smart way"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["txt", "plaintext", "markdown", "export", "html"]
 authors = [{ name = "Adam Twardoch", email = "adam+github@twardoch.com" }]
 classifiers = [
@@ -20,149 +22,87 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Text Processing :: Markup :: HTML",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Typing :: Typed",
 ]
-dependencies = ["beautifulsoup4>=4.11.1", "html2text>=2020.1.16", "fire>=0.4.0"]
-
-[project.optional-dependencies]
-dev = [
-  "ruff>=0.1.0",
-  "mypy>=1.0.0",
-  "pytest>=7.0.0",
-  "pytest-cov>=4.0.0",
-  "build>=0.10.0",
-  "twine>=4.0.0",
-  "pre-commit>=3.0.0",
+dependencies = [
+  "beautifulsoup4>=4.13",
+  "fire>=0.7",
+  "html2text>=2024.2.25",
+  "soupsieve>=2.3",
 ]
 
 [project.urls]
 Homepage = "https://github.com/twardoch/html22text"
-Documentation = "https://github.com/twardoch/html22text#readme"
+Documentation = "https://github.com/twardoch/html22text/tree/main/docs"
+Changelog = "https://github.com/twardoch/html22text/blob/main/CHANGELOG.md"
 Issues = "https://github.com/twardoch/html22text/issues"
 Source = "https://github.com/twardoch/html22text"
 
 [project.scripts]
 html22text = "html22text.__main__:cli"
 
+[dependency-groups]
+dev = ["mypy>=1.11", "pytest>=8", "pytest-cov>=5", "ruff>=0.8"]
+
+# The version comes from the latest vX.Y.Z git tag; the build writes it to a
+# gitignored module so that it is importable at runtime.
 [tool.hatch.version]
 source = "vcs"
 raw-options = { local_scheme = "no-local-version" }
+
+[tool.hatch.build.hooks.vcs]
+version-file = "src/html22text/__version__.py"
 
 [tool.hatch.build.targets.sdist]
 include = ["/src", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/html22text"] # Adjusted for new structure
+packages = ["src/html22text"]
+
+# Rebuild the editable install when HEAD or the tags change, so that its version is right.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
 [tool.ruff]
 line-length = 88
+target-version = "py310"
+extend-exclude = ["src/html22text/__version__.py"]
 
 [tool.ruff.lint]
 select = [
-  "E",
-  "F",
-  "W",
-  "I",
-  "UP",
-  "ANN",
-  "ASYNC",
-  "ASYNC1",
-  "BLE",
-  "B",
-  "A",
-  "C4",
-  "DTZ",
-  "T10",
-  "EM",
-  "EXE",
-  "ISC",
-  "ICN",
-  "G",
-  "INP",
-  "PIE",
-  "PYI",
-  "PT",
-  "Q",
-  "RSE",
-  "RET",
-  "SLF",
-  "SLOT",
-  "SIM",
-  "TID",
-  "TCH",
-  "INT",
-  "ARG",
-  "PTH",
-  "ERA",
-  "PD",
-  "PGH",
-  "PL",
-  "TRY",
-  "FLY",
-  "NPY",
-  "PERF",
-  "FURB",
-  "LOG",
-  "RUF",
+  "A", "ANN", "ARG", "B", "BLE", "C4", "D", "E", "EM", "F", "FURB", "I",
+  "ISC", "N", "PERF", "PIE", "PL", "PT", "PTH", "RET", "RUF", "SIM", "TC",
+  "TID", "TRY", "UP", "W",
 ]
-ignore = [
-  "ANN401",
-] # Ignoring some common ANN errors for now, removed ANN101, ANN102
 
-[tool.ruff.format]
-quote-style = "double"
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D103"] # test names say what they check
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.mypy]
-python_version = "3.10"
-warn_return_any = true
-warn_unused_configs = true
-ignore_missing_imports = true # For now, to handle external libraries
-mypy_path = "src"
-# allow_redefinition = true # May be needed depending on codebase
-# exclude = ["tests/"] # If tests have different type checking rules or are incomplete
+strict = true
+files = ["src", "tests"]
 
 [[tool.mypy.overrides]]
 module = "fire.*"
 ignore_missing_imports = true
 
-[[tool.mypy.overrides]]
-module = "html2text.*"
-ignore_missing_imports = true
-
-# [[tool.mypy.overrides]] # Removed weasyprint override
-# module = "weasyprint.*"
-# ignore_missing_imports = true
-
-[tool.hatch.envs.default]
-dependencies = ["pytest", "pytest-cov"]
-[tool.hatch.envs.default.scripts]
-test = "pytest {args:tests}"
-# The cov script will be moved to the lint env or a dedicated test env if we want matrix testing for cov
-
-[tool.hatch.envs.lint]
-dependencies = [
-  "ruff",
-  "mypy",
-  "pytest",     # mypy might need to import the package to check it
-  "pytest-cov", # if cov script is moved here
-]
-[tool.hatch.envs.lint.scripts]
-fmt = "ruff format src/ tests/ {args}"
-style = "ruff check src/ tests/ {args}"
-typing = "mypy --package html22text --package tests {args}"
-# Combined linting script
-lint-all = [
-  "fmt --check", # Check formatting
-  "style",       # Apply fixes and show errors
-  "typing",
-]
-# Test coverage script, can also be here or in a specific test matrix instance
-cov = "pytest --cov-report=term-missing --cov-config=pyproject.toml --cov=src/html22text --cov-fail-under=0 {args:tests}"
-
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
 
 [tool.coverage.run]
-source = ["src/html22text"] # More explicit path for coverage source
+source = ["html22text"]
 branch = true
+omit = ["*/__version__.py"]
 
 [tool.coverage.report]
-fail_under = 0      # Start with 0, increase later
+fail_under = 100
 show_missing = true
+exclude_also = ['if __name__ == "__main__":']

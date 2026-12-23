@@ -1,16 +1,38 @@
 #!/usr/bin/env bash
 # this_file: publish.sh
-# Release to PyPI: gitnextver commits pending changes, tags the next vX.Y.Z and
-# pushes; then the package is built from that tag and uploaded with uv publish.
-# Requires UV_PUBLISH_TOKEN (or another uv publish credential) in the environment.
+# Release the committed state: gitnextver tags HEAD with the next vX.Y.Z and pushes;
+# the package is then built from that tag and goes to GitHub Releases and PyPI.
+# If HEAD already has a release tag, that release is resumed, so the script can be
+# run again after a failed upload.
+# Requires an authenticated `gh` and UV_PUBLISH_TOKEN (or another uv credential).
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-./build.sh test
-uvx gitnextver
-tag="$(git describe --tags --exact-match HEAD 2>/dev/null || true)"
-if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "HEAD carries no vX.Y.Z tag. gitnextver only tags when there are changes to commit." >&2
+
+release_tag() {
+  git tag --points-at HEAD --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true
+}
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Commit or stash your changes first." >&2
   exit 1
 fi
+if [[ "$(git branch --show-current)" != main ]]; then
+  echo "Releases are made from the main branch." >&2
+  exit 1
+fi
+
+./build.sh test
+[[ -n "$(release_tag)" ]] || uvx gitnextver --commit=False
+tag="$(release_tag)"
+if [[ -z "$tag" ]]; then
+  echo "HEAD has no vX.Y.Z tag; gitnextver did not create one." >&2
+  exit 1
+fi
+
+# Push again in case an earlier run tagged HEAD but could not push. Harmless otherwise.
+git push --atomic origin HEAD:main "refs/tags/$tag"
+
 ./build.sh package
+gh release view "$tag" >/dev/null 2>&1 ||
+  gh release create "$tag" dist/* --verify-tag --title "$tag" --generate-notes
 uv publish --check-url https://pypi.org/simple/ dist/*

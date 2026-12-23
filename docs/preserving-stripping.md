@@ -1,6 +1,7 @@
 ---
 layout: default
 title: What gets preserved and what gets stripped
+this_file: docs/preserving-stripping.md
 ---
 
 # What gets preserved and what gets stripped
@@ -12,26 +13,26 @@ ______________________________________________________________________
 
 ## Markdown mode (`markdown=True`)
 
-| HTML construct                     | Markdown output                           | Notes                                                       |
-| ---------------------------------- | ----------------------------------------- | ----------------------------------------------------------- |
-| `<h1>…<h6>`                        | `# …` through `###### …`                  | ATX-style headers                                           |
-| `<p>`                              | Paragraph separated by blank lines        |                                                             |
-| `<strong>`, `<b>`                  | `**…**`                                   |                                                             |
-| `<em>`, `<i>`                      | `_…_`                                     |                                                             |
-| `<a href="…">`                     | `[text](url)`                             | Relative `.html` links rewritten if `file_ext_override` set |
-| `<img src="…" alt="…">`            | `![alt](src)`                             | Removed when `kill_images=True`                             |
-| `<code>`                           | `` `…` ``                                 | Inline code                                                 |
-| `<pre><code>`                      | Fenced code block                         |                                                             |
-| `<ul>` / `<ol>` / `<li>`           | `-` or `1.` list items                    |                                                             |
-| `<blockquote>`                     | `> …` indentation                         |                                                             |
-| `<table>`                          | Pipe-table (\`                            | …                                                           |
-| `<mark>`, `<kbd>`                  | Plain text content only                   | Tags stripped, text kept                                    |
-| `<s>` (strikethrough)              | Kept if `kill_strikethrough=False`        |                                                             |
-| `<q>`                              | Wrapped with `open_quote` / `close_quote` |                                                             |
-| `<script>`, `<style>`              | **Stripped** by default                   | Pass `kill_tags=["script","style"]`                         |
-| HTML comments                      | **Stripped**                              |                                                             |
-| HTML entities (`&amp;`, `&lt;`, …) | Decoded to Unicode                        |                                                             |
-| IRI/IDN hostnames                  | Converted to Punycode URI                 |                                                             |
+| HTML construct                     | Markdown output                               | Notes                                                                         |
+| ---------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------- |
+| `<h1>…<h6>`                        | `# …` through `###### …`                      | ATX-style headers                                                             |
+| `<p>`                              | Paragraph separated by blank lines            |                                                                               |
+| `<strong>`, `<b>`                  | `**…**`                                       |                                                                               |
+| `<em>`, `<i>`                      | `_…_`                                         |                                                                               |
+| `<a href="…">`                     | `[text](<url>)`                               | Relative `.html` links become `.md`, or `file_ext_override`                   |
+| `<img src="…" alt="…">`            | `![alt](src)`                                 | Removed when `kill_images=True`; `default_image_alt` fills in a missing `alt` |
+| `<code>`                           | `` `…` ``                                     | Inline code                                                                   |
+| `<pre>`                            | Indented block between `[code]` and `[/code]` |                                                                               |
+| `<ul>` / `<ol>` / `<li>`           | `-` or `1.` list items                        |                                                                               |
+| `<blockquote>`                     | `> …` indentation                             |                                                                               |
+| `<table>`                          | Pipe table with padded columns                |                                                                               |
+| `<mark>`, `<kbd>`                  | Plain text content only                       | Tags stripped, text kept                                                      |
+| `<s>`, `<strike>`, `<del>`         | `~~…~~`                                       | Removed when `kill_strikethrough=True`                                        |
+| `<q>`                              | Wrapped with `open_quote` / `close_quote`     |                                                                               |
+| `<script>`, `<style>`              | **Stripped**                                  | Always                                                                        |
+| HTML comments                      | **Stripped**                                  |                                                                               |
+| HTML entities (`&amp;`, `&lt;`, …) | Decoded to Unicode                            |                                                                               |
+| Internationalized image URLs       | Punycode host, percent-encoded path           |                                                                               |
 
 ### Example — Markdown
 
@@ -59,8 +60,8 @@ Output:
 
 A paragraph with **bold** and _italic_.
 
-- Item one
-- Item two with [a link](page.html)
+  - Item one
+  - Item two with [a link](<page.md>)
 
 > A quoted passage.
 ```
@@ -69,21 +70,23 @@ ______________________________________________________________________
 
 ## Plain-text mode (`markdown=False`)
 
-| HTML construct           | Plain-text output                                   | Notes                                                        |
-| ------------------------ | --------------------------------------------------- | ------------------------------------------------------------ |
-| `<h1>…<h6>`              | Header text with `#` prefix                         | html2text still uses ATX syntax                              |
-| `<p>`                    | Text separated by blank lines                       |                                                              |
-| `<strong>`, `<b>`        | Plain text only (markers removed)                   | `strong_mark=""`                                             |
-| `<em>`, `<i>`            | Plain text only (markers removed)                   | `emphasis_mark=""`                                           |
-| `<a href="…">`           | Link text only                                      | href discarded                                               |
-| `<img>`                  | Discarded                                           | Image alt text also dropped                                  |
-| `<code>`, `<pre>`        | Text content preserved                              | No backtick markers                                          |
-| `<ul>` / `<ol>` / `<li>` | Indented text items                                 | No `-` / `1.` markers                                        |
-| `<blockquote>`           | Indented block by default                           | Wrap with `open_quote`/`close_quote` when `block_quote=True` |
-| `<q>`                    | Wrapped with `open_quote` / `close_quote`           | Default `"…"`                                                |
-| `<table>`                | Pipe-table (html2text renders tables in both modes) |                                                              |
-| `<mark>`, `<kbd>`        | Plain text content only                             |                                                              |
-| HTML entities            | Decoded to Unicode                                  |                                                              |
+| HTML construct             | Plain-text output                                   | Notes                                                         |
+| -------------------------- | --------------------------------------------------- | ------------------------------------------------------------- |
+| `<h1>…<h6>`                | Header text with `#` prefix                         | html2text still uses ATX syntax                               |
+| `<p>`                      | Text separated by blank lines                       |                                                               |
+| `<strong>`, `<b>`          | Plain text only (markers removed)                   |                                                               |
+| `<em>`, `<i>`              | Plain text only (markers removed)                   |                                                               |
+| `<a href="…">`             | Link text only                                      | href discarded                                                |
+| `<img>`                    | Discarded                                           | Including the alt text                                        |
+| `<code>`                   | `` `…` ``                                           | html2text keeps the backticks                                 |
+| `<pre>`                    | Indented block                                      |                                                               |
+| `<s>`, `<strike>`, `<del>` | `~~…~~`                                             | Removed when `kill_strikethrough=True`                        |
+| `<ul>` / `<ol>` / `<li>`   | Indented items                                      | `<ol>` keeps its numbers, `<ul>` has no `-`                   |
+| `<blockquote>`             | `> …` by default                                    | Wrapped in `open_quote`/`close_quote` when `block_quote=True` |
+| `<q>`                      | Wrapped with `open_quote` / `close_quote`           | Default `“…”`                                                 |
+| `<table>`                  | Pipe-table (html2text renders tables in both modes) |                                                               |
+| `<mark>`, `<kbd>`          | Plain text content only                             |                                                               |
+| HTML entities              | Decoded to Unicode                                  |                                                               |
 
 ### Example — plain text
 
@@ -97,7 +100,9 @@ html = """
 <q>A short quote.</q>
 """
 
-print(html22text(html, markdown=False, block_quote=True, open_quote="«", close_quote="»"))
+print(
+    html22text(html, markdown=False, block_quote=True, open_quote="«", close_quote="»")
+)
 ```
 
 Output:
@@ -132,7 +137,7 @@ html = """
 result = html22text(
     html,
     markdown=True,
-    kill_tags=["nav", ".ad"],   # list form
+    kill_tags=["nav", ".ad"],  # list form
 )
 # kill_tags="nav,.ad"            # string form — equivalent
 ```
@@ -145,14 +150,16 @@ Article text.
 
 ______________________________________________________________________
 
-## Link handling
+## Link handling (Markdown mode)
 
-| Scenario                                         | Behaviour                                            |
-| ------------------------------------------------ | ---------------------------------------------------- |
-| Relative `.html` link + `file_ext_override="md"` | `page.html` → `page.md`                              |
-| Relative link + `base_url`                       | Resolved to absolute URL                             |
-| Percent-encoded link (`%20`)                     | Preserved as-is (no double-encoding)                 |
-| HTML entity in href (`&amp;`)                    | Decoded to `&` by the HTML parser                    |
-| Absolute URL                                     | Unchanged (IRI→URI Punycode applied to IDN hostname) |
-| Fragment (`#section`)                            | Unchanged                                            |
-| mailto link                                      | Kept in Markdown mode; discarded in plain-text mode  |
+| Scenario                                                       | Behaviour                                                                        |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Relative `.html` link, with or without `?query` or `#fragment` | Extension becomes `.md`, or `file_ext_override`: `page.html#top` → `page.md#top` |
+| Relative image URL + `base_url`                                | Resolved to an absolute URL                                                      |
+| Root-relative image URL (`/img.png`)                           | Not resolved, only percent-encoded                                               |
+| Percent-encoded link (`%20`)                                   | Preserved as-is (no double-encoding)                                             |
+| HTML entity in href (`&amp;`)                                  | Decoded to `&` by the HTML parser                                                |
+| Absolute link                                                  | Unchanged                                                                        |
+| Absolute image URL                                             | IDN host converted to Punycode, path percent-encoded                             |
+| Fragment (`#section`)                                          | Unchanged                                                                        |
+| `mailto:` link                                                 | Unchanged                                                                        |

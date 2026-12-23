@@ -1,264 +1,219 @@
+# this_file: tests/test_html22text.py
+"""Tests of the conversion itself."""
+
 from pathlib import Path
 
+import pytest
+
 from html22text import html22text
-from html22text.url_utils import abs_asset_href, is_doc, rel_txt_href
+
+DATA = Path(__file__).parent / "data"
 
 
-def test_simple_conversion_markdown() -> None:
-    html_input = "<p>Hello <b>world</b></p>"
-    expected_markdown = "Hello **world**\n"
-    assert html22text(html_input, markdown=True) == expected_markdown
+# --- Whole documents ---------------------------------------------------------------
 
 
-def test_simple_conversion_text() -> None:
-    html_input = "<p>Hello <b>world</b></p>"
-    expected_text = "Hello world\n"
-    assert html22text(html_input, markdown=False) == expected_text
-
-
-def test_link_conversion_markdown() -> None:
-    html_input = '<p>A <a href="http://example.com">link</a></p>'
-    expected_markdown = (
-        "A [link](<http://example.com>)\n"  # Adjusted for <> and one newline
+@pytest.mark.parametrize("suffix", ["md", "txt"])
+def test_sample_document_matches_the_expected_output(suffix: str) -> None:
+    actual = html22text(
+        str(DATA / "sample.html"),
+        is_input_path=True,
+        markdown=suffix == "md",
+        base_url="https://example.com/docs/",
+        kill_tags="title",
     )
-    assert (
-        html22text(html_input, markdown=True, base_url="http://example.com")
-        == expected_markdown
+    expected = (DATA / f"sample.{suffix}").read_text(encoding="utf-8")
+    assert actual == expected
+
+
+@pytest.mark.parametrize("markdown", [True, False])
+@pytest.mark.parametrize("html", ["", "   \n\t  ", "<p> </p>", "<!-- note -->"])
+def test_when_no_content_then_empty_string(html: str, markdown: bool) -> None:
+    assert html22text(html, markdown=markdown) == ""
+
+
+@pytest.mark.parametrize("markdown", [True, False])
+def test_when_html_malformed_then_text_survives(markdown: bool) -> None:
+    result = html22text(
+        "<h1>One<p>Two<div><span>Three</div><li>Four", markdown=markdown
     )
+    assert all(word in result for word in ("One", "Two", "Three", "Four"))
 
 
-def test_link_conversion_text() -> None:
-    html_input = '<p>A <a href="http://example.com">link</a></p>'
-    expected_text = "A link\n"
-    assert html22text(html_input, markdown=False) == expected_text
+def test_large_document() -> None:
+    result = html22text("<p>Some <b>bold</b> text.</p>" * 1000, markdown=True)
+    assert result.count("Some **bold** text.") == 1000  # noqa: PLR2004
 
 
-def test_image_conversion_markdown() -> None:
-    html_input = '<p><img src="image.jpg" alt="An image"></p>'
-    # base_url will be used by html2text to make the src absolute
-    expected_markdown = "![An image](http://dummy.com/image.jpg)\n"
-    assert (
-        html22text(html_input, markdown=True, base_url="http://dummy.com")
-        == expected_markdown
-    )
+def test_when_file_missing_then_raises(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        html22text(str(tmp_path / "missing.html"), is_input_path=True)
 
 
-def test_image_conversion_text_with_alt() -> None:
-    html_input = '<p><img src="image.jpg" alt="An image"></p>'
-    # With markdown=False, html2text sets ignore_images=True so the <img> is
-    # dropped entirely; the surrounding <p> produces only whitespace which the
-    # function collapses to "".
-    assert (
-        html22text(
-            html_input, markdown=False, default_image_alt="An image", kill_images=False
-        )
-        == ""
-    )
+def test_when_path_is_a_directory_then_raises(tmp_path: Path) -> None:
+    # IsADirectoryError on POSIX, PermissionError on Windows.
+    with pytest.raises(OSError, match=str(tmp_path.name)):
+        html22text(str(tmp_path), is_input_path=True)
 
 
-def test_image_conversion_text_no_alt() -> None:
-    html_input = '<p><img src="image.jpg"></p>'
-    # With markdown=False, html2text sets ignore_images=True → whitespace → "".
-    assert html22text(html_input, markdown=False, kill_images=False) == ""
+# --- Elements ----------------------------------------------------------------------
 
 
-def test_kill_tags() -> None:
-    html_input = (
-        "<p>Visible</p><script>alert('invisible')</script><span>More visible</span>"
-    )
-    # The actual output has "Visible\n\nMore visible\n" - the double newline is
-    # between blocks
-    expected_text = "Visible\n\nMore visible\n"
-    assert html22text(html_input, markdown=False, kill_tags="script") == expected_text
+@pytest.mark.parametrize(
+    ("html", "markdown", "text"),
+    [
+        ("<p>Hello <b>world</b></p>", "Hello **world**\n", "Hello world\n"),
+        ("<p>So <em>it</em> is</p>", "So _it_ is\n", "So it is\n"),
+        ("<h2>Title</h2>", "## Title\n", "## Title\n"),
+        (
+            '<p>A <a href="http://example.com">link</a></p>',
+            "A [link](<http://example.com>)\n",
+            "A link\n",
+        ),
+        ('<a href="#part">x</a>', "[x](<#part>)\n", "x\n"),
+        (
+            "<ul><li>One</li><li>Two</li></ul>",
+            "  - One\n  - Two\n\n\n",
+            "   One\n   Two\n\n\n",
+        ),
+        ("<blockquote>Quote</blockquote>", "> Quote\n", "> Quote\n"),
+        ("<p><q>Quote</q></p>", "“Quote”\n", "“Quote”\n"),
+        ("<p><mark>a <kbd>b</kbd></mark> c</p>", "a b c\n", "a b c\n"),
+        (
+            "<pre><code>x = 1</code></pre>",
+            "\n[code]\n    x = 1\n[/code]\n",
+            "\n    x = 1\n",
+        ),
+        ("<p>&lt;b&gt; &amp; &copy; &#8364;</p>", "<b> & © €\n", "<b> & © €\n"),
+        ("<p>世界 🌍 мир ∑</p>", "世界 🌍 мир ∑\n", "世界 🌍 мир ∑\n"),
+        ("a<script>x()</script><style>y</style>", "a\n", "a\n"),
+    ],
+)
+def test_element(html: str, markdown: str, text: str) -> None:
+    assert html22text(html, markdown=True) == markdown
+    assert html22text(html) == text
 
 
-def test_kill_tags_multiple() -> None:
-    html_input = (
-        "<p>Visible</p><script>alert('invisible')</script>"
-        "<style>.hidden{}</style><span>More visible</span>"
-    )
-    # Both <script> and <style> should be removed
-    expected_text = "Visible\n\nMore visible\n"
-    assert (
-        html22text(html_input, markdown=False, kill_tags="script,style")
-        == expected_text
-    )
+# --- Links and images --------------------------------------------------------------
 
 
-def test_kill_tags_nested() -> None:
-    html_input = "<div>Keep <span>this <script>remove</script>text</span> only</div>"
-    # <script> is nested inside <span>, should be removed
-    expected_text = "Keep this text only\n"
-    assert html22text(html_input, markdown=False, kill_tags="script") == expected_text
-
-    html_input = (
-        "<div>Keep <span>this <script>remove</script>"
-        "<style>gone</style>text</span> only</div>"
-    )
-    # Both <script> and <style> are nested, both should be removed
-    expected_text = "Keep this text only\n"
-    assert (
-        html22text(html_input, markdown=False, kill_tags="script,style")
-        == expected_text
-    )
-
-
-def test_blockquote_plain_text_default() -> None:
-    html_input = "<blockquote>Some quote</blockquote>"
-    # html2text default for blockquote in text mode is to prefix with "> "
-    expected_text = "> Some quote\n"
-    assert html22text(html_input, markdown=False) == expected_text
+@pytest.mark.parametrize(
+    ("href", "expected"),
+    [
+        ("page.html", "page.md"),
+        ("dir/page.html#part", "dir/page.md#part"),
+        ("a%20b.html", "a%20b.md"),
+        ("a&amp;b.html", "a&b.md"),
+        ("file?q=1&amp;r=2", "file?q=1&r=2"),
+        ("http://example.com/page.html", "http://example.com/page.html"),
+        ("http://[bad", r"http://\[bad"),  # malformed; html2text escapes the bracket
+    ],
+)
+def test_markdown_link_target(href: str, expected: str) -> None:
+    html = f'<a href="{href}">x</a>'
+    assert html22text(html, markdown=True) == f"[x](<{expected}>)\n"
 
 
-def test_blockquote_plain_text_as_quote() -> None:
-    html_input = "<blockquote>Some quote</blockquote>"
-    # html2text wraps this in a single line if it becomes <p><q>text</q></p>
-    expected_text = '"Some quote"\n'
-    assert (
-        html22text(
-            html_input,
-            markdown=False,
-            block_quote=True,
-            open_quote='"',
-            close_quote='"',
-        )
-        == expected_text
-    )
+def test_file_ext_override() -> None:
+    html = '<a href="page.html">x</a>'
+    result = html22text(html, markdown=True, file_ext_override=".rst")
+    assert result == "[x](<page.rst>)\n"
 
 
-def test_list_markdown() -> None:
-    html_input = "<ul><li>One</li><li>Two</li></ul>"
-    # html2text default is often "  - item" with more newlines.
-    # Let's try to match the actual output: '  - One\n  - Two\n\n\n'
-    # My code sets ul_item_mark = "-" if markdown.
-    expected_markdown = "  - One\n  - Two\n\n\n"  # Adjusted to likely actual output
-    assert html22text(html_input, markdown=True) == expected_markdown
+def test_base_url_resolves_images_but_not_links() -> None:
+    html = '<a href="p.html">x</a> <img src="i.png" alt="Alt">'
+    result = html22text(html, markdown=True, base_url="http://example.com/")
+    assert result == "[x](<p.md>) ![Alt](http://example.com/i.png)\n"
 
 
-def test_list_text() -> None:
-    html_input = "<ul><li>One</li><li>Two</li></ul>"
-    # html2text native handling with ul_item_mark="" results in indented items
-    expected_text = "   One\n   Two\n\n\n"
-    assert html22text(html_input, markdown=False) == expected_text
+def test_default_image_alt_fills_in_missing_alt_text() -> None:
+    html = '<img src="a.png"><img src="b.png" alt="B">'
+    result = html22text(html, markdown=True, default_image_alt="image")
+    assert result == "![image](a.png)![B](b.png)\n"
 
 
-# A more complex example
-def test_complex_markdown_conversion() -> None:
-    html_input = """
-    <h1>Title</h1>
-    <p>This is <em>emphasized</em> and <strong>strong</strong> text.</p>
-    <p>A link to <a href="https://example.com">example</a>.</p>
-    <ul>
-        <li>Item 1</li>
-        <li>Item 2</li>
-    </ul>
-    <pre><code>print("Hello")</code></pre>
-    """
-    # Adjusted expected output based on observed html2text behavior
-    # - Single newline after headings and paragraphs
-    # - Links wrapped in <>
-    # - Lists using "  - " and specific newline pattern
-    # Based on observed html2text output:
-    # One newline after paragraph before list.
-    # Three newlines after list before code block.
-    # Code block is ```\ncode\n```.
-    # Two newlines after code block.
-    expected_markdown = (
-        "# Title\n\n"  # Double newline
-        "This is _emphasized_ and **strong** text.\n\n"  # Double newline
-        "A link to [example](<https://example.com>).\n\n"  # Double newline
-        "  - Item 1\n"
-        "  - Item 2\n\n\n"
-        "[code] \n"
-        '    print("Hello")\n'
-        "[/code]\n"  # Changed to single newline at the end
-    )
-    # The actual output might vary slightly based on html2text's specific formatting,
-    # especially around newlines and code blocks. This is a general expectation.
-    # The key is that `html22text` calls `html2text.HTML2Text().handle()`
-    # We need to match its behavior.
-    actual_markdown = html22text(html_input, markdown=True)
-    assert actual_markdown == expected_markdown
+def test_images_are_dropped_from_plain_text() -> None:
+    html = '<p>a<img src="a.png" alt="A"></p>'
+    assert html22text(html, default_image_alt="image") == "a\n"
 
 
-def test_input_is_path(tmp_path: Path) -> None:
-    d = tmp_path / "sub"
-    d.mkdir()
-    p = d / "hello.html"
-    html_content = "<p>Hello from file</p>"
-    p.write_text(html_content)
-    expected_text = "Hello from file\n"  # Adjusted for single newline
-    assert html22text(str(p), is_input_path=True, markdown=False) == expected_text
+def test_kill_images() -> None:
+    html = '<p>a<img src="a.png" alt="A"></p>'
+    assert html22text(html, markdown=True, kill_images=True) == "a\n"
 
 
-# Test for path operations, ensuring Path objects are handled.
-# This is more of an internal test based on refactoring.
-def test_path_handling_internals() -> None:
-    # Test is_doc
-    assert is_doc("local.html")
-    assert is_doc("sub/local.html")
-    assert is_doc("local.htm")  # .htm should also be fine
-    assert not is_doc("local.txt")
-    assert not is_doc("/abs/local.html")
-    assert not is_doc("http://example.com/remote.html")
-    assert not is_doc("#fragment")  # fragment only
-
-    # Test rel_txt_href
-    assert rel_txt_href("doc.html", file_ext="md") == "doc.md"
-    assert rel_txt_href("path/to/doc.html", file_ext="txt") == "path/to/doc.txt"
-    assert rel_txt_href("doc.html", file_ext=".md") == "doc.md"  # handles leading dot
-    assert (
-        rel_txt_href("http://example.com/doc.html", file_ext="md")
-        == "http://example.com/doc.html"
-    )
-    assert rel_txt_href("#fragment", file_ext="md") == "#fragment"
-
-    # Test abs_asset_href
-    base = "http://example.com/docs/"
-    assert abs_asset_href("style.css", base) == "http://example.com/docs/style.css"
-    assert (
-        abs_asset_href("../images/img.png", base) == "http://example.com/images/img.png"
-    )
-    assert (
-        abs_asset_href("http://othersite.com/img.png", base)
-        == "http://othersite.com/img.png"
-    )
-    assert (
-        abs_asset_href("/abs/path/img.png", base) == "/abs/path/img.png"
-    )  # Absolute path remains
+# --- Selecting and removing --------------------------------------------------------
 
 
-def test_table_plain_text_default_html2text() -> None:
-    html_input = (
-        "<table>"
-        "<tr><th>Header 1</th><th>Header 2</th></tr>"
-        "<tr><td>Cell 1.1</td><td>Cell 1.2</td></tr>"
-        "<tr><td>Cell 2.1</td><td>Cell 2.2</td></tr>"
-        "</table>"
-    )
-    # Observation step: What does html2text produce by default for plain text?
-    # We've set h.ignore_tables = False for this test.
-    # The `plain_tables` parameter in html22text is False by default.
-    # Our custom plain_tables logic is currently commented out.
-    actual_text = html22text(html_input, markdown=False)
-    print(f"Default html2text plain text table output:\n---\n{actual_text}\n---")
-    # For now, just assert something to make the test runnable.
-    # The actual assertion will depend on the observed output.
-    expected_text = (
-        "Header 1| Header 2  \n---|---  \nCell 1.1| Cell 1.2  \nCell 2.1| Cell 2.2\n"
-    )
-    assert actual_text == expected_text
+def test_selector_converts_only_the_first_match() -> None:
+    html = "<p>out</p><div>one</div><div>two</div>"
+    assert html22text(html, selector="div") == "one\n"
 
 
-# Ensure pytest is configured to find the src directory
-# (This is usually handled by hatch/pytest integration or pythonpath settings)
-# No specific code for this test function, but its presence reminds of the need.
+@pytest.mark.parametrize("selector", ["main", "p[["])
+def test_when_selector_is_unmatched_or_invalid_then_converts_everything(
+    selector: str,
+) -> None:
+    assert html22text("<p>all</p>", selector=selector) == "all\n"
 
-"""
-Note on expected outputs:
-The exact output of html2text can be quite nuanced, especially with newlines and
-whitespace. These tests aim for common, reasonable outputs. If they fail, it might
-be due to subtle differences in html2text version or default configurations not
-perfectly matched here. The `test_complex_markdown_conversion` uses a trick
-to compare content ignoring most whitespace differences for this reason.
-"""
+
+@pytest.mark.parametrize(
+    "kill_tags",
+    [
+        "nav,.ad",
+        " nav , , .ad, ",
+        ":is(nav, .ad)",
+        ["nav", ".ad"],
+        ("nav", "", " .ad "),
+        ["nav, .ad"],
+        "nav, nav b, .ad",  # a match inside an element that is removed too
+    ],
+)
+def test_kill_tags(kill_tags: str | list[str] | tuple[str, ...]) -> None:
+    html = '<nav>Menu <b>x</b></nav><p>Keep<i class="ad">Ad</i></p>'
+    assert html22text(html, kill_tags=kill_tags).strip() == "Keep"
+
+
+@pytest.mark.parametrize("kill_tags", ['[title="a,,b"]', ["[title='a,,b']"]])
+def test_kill_tags_keeps_commas_in_quoted_values(kill_tags: str | list[str]) -> None:
+    html = '<p title="a,,b">Ad</p><p title="a,b">Keep</p>'
+    assert html22text(html, kill_tags=kill_tags).strip() == "Keep"
+
+
+@pytest.mark.parametrize("kill_tags", [None, "", " , ", []])
+def test_when_kill_tags_is_empty_then_removes_nothing(
+    kill_tags: str | list[str] | None,
+) -> None:
+    assert html22text("<p>Keep</p>", kill_tags=kill_tags) == "Keep\n"
+
+
+def test_kill_tags_sees_the_original_html() -> None:
+    # <kbd> is unwrapped, links are rewritten and quotes are wrapped in <p> later on.
+    html = '<p>a<kbd>b</kbd></p><a href="p.html">c</a>'
+    result = html22text(html, markdown=True, kill_tags='kbd, a[href$=".html"]')
+    assert result == "a\n"
+    quote = "<blockquote>q</blockquote>"
+    assert "“q”" in html22text(quote, block_quote=True, kill_tags="p")
+
+
+@pytest.mark.parametrize("markdown", [True, False])
+@pytest.mark.parametrize("tag", ["s", "strike", "del"])
+def test_kill_strikethrough(tag: str, markdown: bool) -> None:
+    html = f"<p>new<{tag}>old</{tag}></p>"
+    assert "old" in html22text(html, markdown=markdown)
+    result = html22text(html, markdown=markdown, kill_strikethrough=True)
+    assert result == "new\n"
+
+
+# --- Quotes ------------------------------------------------------------------------
+
+
+def test_block_quote_uses_the_quote_characters() -> None:
+    html = "<blockquote>Block</blockquote>"
+    result = html22text(html, block_quote=True, open_quote="«", close_quote="»")
+    assert result == "«Block»\n"
+
+
+def test_block_quote_does_not_affect_markdown() -> None:
+    html = "<blockquote>Block</blockquote>"
+    assert html22text(html, markdown=True, block_quote=True) == "> Block\n"

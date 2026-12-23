@@ -1,3 +1,5 @@
+<!-- this_file: CHANGELOG.md -->
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
@@ -7,12 +9,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-23
+
+### Fixed
+
+- CLI: `--kill_tags "script,nav"` crashed with `'tuple' object has no attribute 'split'`.
+- CLI: `--kill_tags` lost everything after a `#`, as in `"p #ad"`, and misread selectors
+  such as `[hidden]`.
+- CLI: text options are taken literally, so `123` stays text and quotes inside a value
+  are kept.
+- `kill_strikethrough` had no effect. It now removes `<s>`, `<strike>` and `<del>`.
+- `kill_tags` is applied to the original HTML, so it can match `<kbd>`, `<mark>` and
+  original link targets, and `p` no longer removes blockquotes when `block_quote` is set.
+- `kill_tags` accepts selectors that contain commas, such as `:is(nav, footer)`.
+- Relative links with a query or fragment (`page.html#top`) are rewritten too, and
+  links that only end in `.html` inside the query (`view?f=a.html`) no longer are.
+- Credentials and IPv6 brackets are kept in image URLs, and a malformed URL no longer
+  stops the conversion.
+- The documentation described `base_url`, `default_image_alt`, `<pre>` and the default
+  link extension incorrectly.
+
 ### Changed
 
-- First PyPI release, so `vexy-mkdocs-text-export` can depend on `html22text` instead of bundling it.
+- The version is written to a gitignored `__version__.py` by hatch-vcs.
+- `beautifulsoup4>=4.13`, `fire>=0.7` and `html2text>=2024.2.25` are required; `soupsieve` is now a declared
+  dependency.
+- `url_utils`: `prep_doc()` modifies the soup in place and returns nothing;
+  `_iri_to_uri_urllib()` is now `iri_to_uri()`; `replace_asset_hrefs()` is gone.
+- Development tools moved from the `dev` extra to a dependency group (`uv sync`).
+- `publish.sh` also creates the GitHub release and can resume a failed upload.
+
+### Added
+
+- `py.typed` marker: the package ships its type annotations.
+- CI on GitHub Actions, for Python 3.10 to 3.14.
+- Tests now cover 100% of lines and branches.
+
+### Removed
+
+- Obsolete planning notes, scripts, requirements files, workflow templates and the
+  `llms.txt` snapshot. `INSTALL.md` is folded into the README.
+
+## [1.0.2] - 2026-12-14
+
+### Changed
+
+- Reformatted the code, configuration and documentation.
+
+## [1.0.1] - 2026-10-13
+
+### Changed
+
+- Packaged for PyPI, so that `vexy-mkdocs-text-export` can depend on `html22text` instead of
+  bundling it. (PyPI refused the upload; see `TODO.md`.)
 - `__version__` now reads the installed package version instead of the fixed `"0.0.0"`.
 - `build.sh` runs the tests and builds into a clean `dist/`; `publish.sh` uses `uvx gitnextver` and `uv publish`.
 - The sdist no longer ships `.github/` and `.vscode/`; it includes `LICENSE` and `CHANGELOG.md`.
+
+## [1.0.0] - 2026-06-29
 
 ### Added
 
