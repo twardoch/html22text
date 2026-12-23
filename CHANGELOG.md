@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.3] - 2026-12-23
 
+First release on PyPI.
+
 ### Fixed
 
 - CLI: `--kill_tags "script,nav"` crashed with `'tuple' object has no attribute 'split'`.
@@ -61,7 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Packaged for PyPI, so that `vexy-mkdocs-text-export` can depend on `html22text` instead of
-  bundling it. (PyPI refused the upload; see `TODO.md`.)
+  bundling it. (PyPI refused the upload; 1.0.3 is the first version there.)
 - `__version__` now reads the installed package version instead of the fixed `"0.0.0"`.
 - `build.sh` runs the tests and builds into a clean `dist/`; `publish.sh` uses `uvx gitnextver` and `uv publish`.
 - The sdist no longer ships `.github/` and `.vscode/`; it includes `LICENSE` and `CHANGELOG.md`.
