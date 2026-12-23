@@ -15,7 +15,9 @@ from .url_utils import prep_doc
 _STRIKETHROUGH_SELECTOR = "s, strike, del"
 
 # Repeated commas, or a quoted string, in which commas must be left alone.
-_QUOTED_OR_COMMAS = re.compile(r"""(?P<quoted>"[^"]*"|'[^']*')|,(\s*,)+""")
+_QUOTED_OR_COMMAS = re.compile(
+    r"""(?P<quoted>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|,(\s*,)+"""
+)
 
 
 def html22text(  # noqa: PLR0913, PLR0917
@@ -108,9 +110,10 @@ def _split_selectors(kill_tags: str | Sequence[str] | None) -> list[str]:
 
 def _remove_elements(soup: BeautifulSoup, selectors: Iterable[str]) -> None:
     """Remove all elements that match any of `selectors`, with their content."""
-    for selector in selectors:
-        for tag in soup.select(selector):
-            tag.extract()
+    # Find everything first: removing a match can stop a later selector from matching.
+    matches = [tag for selector in selectors for tag in soup.select(selector)]
+    for tag in matches:
+        tag.extract()
 
 
 def _blockquotes_to_quotes(soup: BeautifulSoup) -> None:

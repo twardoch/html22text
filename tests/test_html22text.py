@@ -187,6 +187,16 @@ def test_when_kill_tags_is_empty_then_removes_nothing(
     assert html22text("<p>Keep</p>", kill_tags=kill_tags) == "Keep\n"
 
 
+def test_kill_tags_keeps_commas_after_an_escaped_quote() -> None:
+    html = '<p title="a&quot;,,b">Ad</p><p title="a&quot;,b">Keep</p>'
+    assert html22text(html, kill_tags=r'[title="a\",,b"]').strip() == "Keep"
+
+
+def test_kill_tags_list_matches_like_a_string() -> None:
+    html = "<nav>Menu</nav><p>Ad</p><p>Keep</p>"
+    assert html22text(html, kill_tags=["nav", "nav + p"]).strip() == "Keep"
+
+
 def test_kill_tags_sees_the_original_html() -> None:
     # <kbd> is unwrapped, links are rewritten and quotes are wrapped in <p> later on.
     html = '<p>a<kbd>b</kbd></p><a href="p.html">c</a>'

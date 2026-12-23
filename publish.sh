@@ -21,8 +21,14 @@ if [[ "$(git branch --show-current)" != main ]]; then
   exit 1
 fi
 
+git fetch --quiet origin main
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "origin/main has commits that you do not have. Pull them first." >&2
+  exit 1
+fi
+
 ./build.sh test
-[[ -n "$(release_tag)" ]] || uvx gitnextver --commit=False
+[[ -n "$(release_tag)" ]] || uvx gitnextver --commit=False --pull=False
 tag="$(release_tag)"
 if [[ -z "$tag" ]]; then
   echo "HEAD has no vX.Y.Z tag; gitnextver did not create one." >&2
@@ -33,6 +39,11 @@ fi
 git push --atomic origin HEAD:main "refs/tags/$tag"
 
 ./build.sh package
-gh release view "$tag" >/dev/null 2>&1 ||
+if gh release view "$tag" >/dev/null 2>&1; then
+  # Complete a release that an earlier run may have left as a draft.
+  gh release upload "$tag" dist/* --clobber
+  gh release edit "$tag" --draft=false
+else
   gh release create "$tag" dist/* --verify-tag --title "$tag" --generate-notes
+fi
 uv publish --check-url https://pypi.org/simple/ dist/*
